@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Спокойствие">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4a7c6f">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+    <title>Спокойствие</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #4a7c6f; --primary-dark: #3d685d; --primary-light: #e8f0ed;
+            --bg: #f7f9f8; --card: #ffffff; --text: #2c3e36; --text-secondary: #6b7d74;
+            --border: #e2e8e5; --success: #4a7c6f; --danger: #c75050; --warning: #d4a556;
+            --calm: #6b8fa3; --purple: #7c6fa3;
+            --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom);
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-top: var(--safe-top); padding-bottom: calc(70px + var(--safe-bottom)); }
+        .header { background: rgba(255,255,255,0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 15px 20px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .header-left h1 { font-size: 24px; font-weight: 700; color: var(--primary); }
+        .header-left .header-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .header-settings { font-size: 24px; cursor: pointer; padding: 5px; }
+        .content { padding: 15px; }
+        .card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(74,124,111,0.08); }
+        .card-title { font-size: 17px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+        .card-text { font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
+        .sos-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 20px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none; border-radius: 16px; font-size: 18px; font-weight: 600; cursor: pointer; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(74,124,111,0.3); transition: transform 0.2s; }
+        .sos-btn:active { transform: scale(0.98); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:active { background: var(--primary-dark); transform: scale(0.98); }
+        .btn-secondary { background: var(--primary-light); color: var(--primary); }
+        .btn-danger { background: #fde8e8; color: var(--danger); }
+        .btn-full { width: 100%; }
+        .btn-sm { padding: 8px 14px; font-size: 13px; }
+        .anchor-card { background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%); border-radius: 16px; padding: 20px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+        .anchor-text { font-size: 17px; font-weight: 500; color: var(--text); line-height: 1.5; font-style: italic; }
+        .anchor-source { font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+        .truth-card { background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 12px; }
+        .truth-card.her { border-left: 4px solid var(--calm); }
+        .truth-card.mine { border-left: 4px solid var(--warning); }
+        .truth-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .truth-card.her .truth-label { color: var(--calm); }
+        .truth-card.mine .truth-label { color: var(--warning); }
+        .list { background: var(--card); border-radius: 16px; overflow: hidden; }
+        .list-item { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.2s; }
+        .list-item:last-child { border-bottom: none; }
+        .list-item:active { background: var(--bg); }
+        .list-item-icon { font-size: 28px; margin-right: 14px; }
+        .list-item-content { flex: 1; }
+        .list-item-title { font-size: 16px; font-weight: 500; }
+        .list-item-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        .list-item-arrow { color: var(--text-secondary); font-size: 18px; }
+        .nav-bottom { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; padding-bottom: calc(8px + var(--safe-bottom)); z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; padding: 5px 10px; color: var(--text-secondary); text-decoration: none; font-size: 10px; cursor: pointer; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 22px; margin-bottom: 2px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: flex-end; justify-content: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card); z-index: 10; }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .modal-close { font-size: 28px; color: var(--text-secondary); cursor: pointer; padding: 5px; }
+        .modal-body { padding: 20px; padding-bottom: calc(20px + var(--safe-bottom)); }
+        .breath-circle { width: 200px; height: 200px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%); margin: 30px auto; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; color: white; }
+        .breath-circle.breathing { animation: breathe 8s ease-in-out infinite; }
+        @keyframes breathe { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.2); } }
+        .breath-instruction { text-align: center; font-size: 18px; color: var(--text); margin-bottom: 20px; }
+        .input { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; background: var(--card); transition: border-color 0.2s; }
+        .input:focus { outline: none; border-color: var(--primary); }
+        textarea.input { resize: none; min-height: 120px; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+        .text-center { text-align: center; }
+        .mb-10 { margin-bottom: 10px; }
+        .mb-15 { margin-bottom: 15px; }
+        .mb-20 { margin-bottom: 20px; }
+        .mt-10 { margin-top: 10px; }
+        .mt-20 { margin-top: 20px; }
+        .section-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; margin-top: 20px; }
+        .section-title:first-child { margin-top: 0; }
+        .quote-block { background: var(--primary-light); border-radius: 12px; padding: 16px; margin-bottom: 15px; }
+        .quote-text { font-size: 15px; line-height: 1.6; color: var(--text); }
+        .quote-author { font-size: 13px; color: var(--primary); margin-top: 10px; font-weight: 500; }
+        .emotion-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+        .emotion-btn { padding: 10px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .emotion-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        .stat-row { display: flex; justify-content: space-around; padding: 15px 0; }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 32px; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .empty-state { text-align: center; padding: 40px 20px; }
+        .empty-icon { font-size: 48px; margin-bottom: 15px; }
+        .empty-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .empty-text { font-size: 14px; color: var(--text-secondary); }
+        .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 12px 24px; border-radius: 25px; font-size: 14px; z-index: 2000; animation: fadeInUp 0.3s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        .journal-entry { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 10px; cursor: pointer; }
+        .journal-entry:active { background: var(--bg); }
+        .journal-date { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        .journal-emotion { display: inline-block; padding: 4px 10px; background: var(--primary-light); border-radius: 12px; font-size: 12px; color: var(--primary); margin-bottom: 8px; }
+        .journal-text { font-size: 15px; line-height: 1.5; color: var(--text); }
+        .pattern-card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 10px; border-left: 4px solid var(--purple); }
+        .pattern-name { font-weight: 600; font-size: 15px; margin-bottom: 6px; color: var(--purple); }
+        .pattern-example { font-size: 14px; color: var(--text-secondary); font-style: italic; margin-bottom: 8px; }
+        .pattern-meaning { font-size: 14px; color: var(--text); }
+        .control-zone { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .control-zone.can { border-left: 4px solid var(--success); }
+        .control-zone.cannot { border-left: 4px solid var(--danger); }
+        .control-zone-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .control-zone.can .control-zone-title { color: var(--success); }
+        .control-zone.cannot .control-zone-title { color: var(--danger); }
+        .control-item { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .control-item:last-child { border-bottom: none; }
+        .rec-card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 10px; }
+        .rec-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: var(--primary); color: white; border-radius: 50%; font-size: 14px; font-weight: 600; margin-right: 12px; }
+        .rec-title { font-weight: 600; font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; }
+        .rec-text { font-size: 14px; color: var(--text-secondary); line-height: 1.5; padding-left: 40px; }
+        .triangle-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 20px; background: var(--card); border-radius: 12px; margin-bottom: 15px; }
+        .triangle-item { padding: 8px 14px; background: var(--primary-light); border-radius: 20px; font-size: 13px; color: var(--primary); }
+        .triangle-arrow { color: var(--text-secondary); font-size: 18px; }
+        .mood-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
+        .mood-day { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-secondary); }
+        .mood-day.has-entry { cursor: pointer; }
+        .mood-day.calm { background: #d4edda; }
+        .mood-day.anxiety { background: #fff3cd; }
+        .mood-day.sadness { background: #cce5ff; }
+        .mood-day.anger { background: #f8d7da; }
+        .mood-day.thinking { background: #e2e3e5; }
+        .mood-day.acceptance { background: #d4edda; }
+        .mood-day.empty { background: var(--border); }
+        .mood-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 12px; }
+        .mood-legend-item { display: flex; align-items: center; gap: 5px; }
+        .mood-legend-color { width: 14px; height: 14px; border-radius: 4px; }
+        .positive-card { background: linear-gradient(135deg, var(--primary-light) 0%, #fff 100%); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 12px; }
+        .positive-emoji { font-size: 40px; margin-bottom: 10px; }
+        .positive-stat { font-size: 28px; font-weight: 700; color: var(--primary); }
+        .positive-label { font-size: 14px; color: var(--text-secondary); margin-top: 5px; }
+        .tabs { display: flex; background: var(--card); border-radius: 12px; padding: 4px; margin-bottom: 15px; }
+        .tab { flex: 1; padding: 10px; text-align: center; font-size: 14px; font-weight: 500; color: var(--text-secondary); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+        .tab.active { background: var(--primary); color: white; }
+        .wisdom-swiper { position: relative; overflow: hidden; margin-bottom: 15px; }
+        .wisdom-track { display: flex; transition: transform 0.3s ease; }
+        .wisdom-slide { min-width: 100%; padding: 0 5px; box-sizing: border-box; }
+        .wisdom-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+        .wisdom-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; transition: background 0.2s; }
+        .wisdom-dot.active { background: var(--primary); }
+        .swipe-hint { text-align: center; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+        .positive-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .positive-item { background: var(--card); border-radius: 12px; padding: 14px; }
+        .positive-item-icon { font-size: 24px; margin-bottom: 6px; }
+        .positive-item-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+        .lock-screen { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+        .lock-icon { font-size: 64px; margin-bottom: 20px; }
+        .lock-title { font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+        .lock-subtitle { font-size: 14px; color: var(--text-secondary); margin-bottom: 30px; text-align: center; }
+        .lock-input { width: 100%; max-width: 280px; }
+        .lock-error { color: var(--danger); font-size: 14px; margin-top: 10px; min-height: 20px; }
+        .book-content { font-size: 16px; line-height: 1.8; }
+        .book-content h1, .book-content h2, .book-content h3 { color: var(--primary); margin: 20px 0 10px; }
+        .book-content h1 { font-size: 20px; }
+        .book-content h2 { font-size: 17px; }
+        .book-content h3 { font-size: 15px; }
+        .book-toc { max-height: 60vh; overflow-y: auto; }
+        .book-toc-item { padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+        .book-toc-item:active { background: var(--bg); }
+        .book-toc-item.h1 { font-weight: 600; }
+        .book-toc-item.h2 { padding-left: 20px; }
+        .book-toc-item.h3 { padding-left: 32px; font-size: 13px; color: var(--text-secondary); }
+        .highlight { background: #fff59d; padding: 2px 0; }
+        .book-nav { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .book-nav .btn { flex: 1; min-width: 80px; font-size: 13px; padding: 10px 12px; }
+        .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: var(--card); border-radius: 12px; margin-bottom: 10px; }
+        .settings-item-left { flex: 1; }
+        .settings-item-title { font-size: 15px; font-weight: 500; }
+        .settings-item-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+        .btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-row .btn { flex: 1; }
+        .file-input { display: none; }
+        .file-label { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 40px 20px; border: 2px dashed var(--border); border-radius: 12px; cursor: pointer; text-align: center; color: var(--text-secondary); transition: all 0.2s; }
+        .file-label:active { border-color: var(--primary); background: var(--primary-light); }
+        .file-label.compact { padding: 15px; }
+    </style>
+</head>
+<body>
+    <div class="lock-screen" id="lockScreen" style="display:none">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-title">Спокойствие</div>
+        <div class="lock-subtitle">Введите пароль для входа</div>
+        <input type="password" class="input lock-input" id="lockInput" placeholder="Пароль" onkeypress="if(event.key==='Enter')App.unlock()">
+        <button class="btn btn-primary btn-full mt-20" style="max-width:280px" onclick="App.unlock()">Войти</button>
+        <div class="lock-error" id="lockError"></div>
+    </div>
+    <div id="appContainer">
+        <div class="header">
+            <div class="header-left">
+                <h1 id="headerTitle">Спокойствие</h1>
+                <div class="header-subtitle" id="headerSubtitle">Поддержка и стабилизация</div>
+            </div>
+            <div class="header-settings" onclick="App.showSettings()">⚙️</div>
+        </div>
+        <div class="content" id="content"></div>
+        <nav class="nav-bottom">
+            <div class="nav-item active" onclick="App.navigate('home')"><span class="nav-icon">🏠</span><span>Главная</span></div>
+            <div class="nav-item" onclick="App.navigate('truths')"><span class="nav-icon">⚖️</span><span>Правды</span></div>
+            <div class="nav-item" onclick="App.navigate('tools')"><span class="nav-icon">🧰</span><span>Инструменты</span></div>
+            <div class="nav-item" onclick="App.navigate('book')"><span class="nav-icon">📖</span><span>Книга</span></div>
+            <div class="nav-item" onclick="App.navigate('journal')"><span class="nav-icon">📔</span><span>Дневник</span></div>
+        </nav>
+    </div>
+    <div class="modal-overlay" id="modalOverlay" onclick="App.closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle"></div>
+                <div class="modal-close" onclick="App.closeModal()">×</div>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+<script>
+const BOOK = {
+    anchors: [
+        { text: "Я могу уйти. И я выбираю остаться.", source: "Глава 45" },
+        { text: "Её травмы объясняют её поведение. Её травмы не оправдывают её поведение.", source: "Глава 47" },
+        { text: "Моя боль реальна. Её боль реальна. Одна не отменяет другую.", source: "Глава 47" },
+        { text: "Я не контролирую её выбор. Только своё присутствие или отсутствие.", source: "Глава 46" },
+        { text: "Её защиты — не против меня. Они были до меня и будут после.", source: "Заключение" },
+        { text: "Понимание + Агентность + Принятие + Осознанный выбор = Спокойствие", source: "Глава 48" },
+        { text: "Спокойствие — не счастье, не гарантия. Этого достаточно.", source: "Глава 48" },
+        { text: "Любовь не выключается от правды.", source: "Глава 42" },
+        { text: "Можно видеть систему — и хотеть остаться.", source: "Глава 42" },
+        { text: "Он выбрал понять. Не оправдать. Не обвинить. Увидеть.", source: "Заключение" }
+    ],
+    wisdom: [
+        { author: "Психолог", text: "Критерий здорового выбора — не отсутствие боли. Критерий — осознанность." },
+        { author: "Психолог", text: "Ты выбираешь из силы, не из слабости." },
+        { author: "Психолог", text: "Удержание обеих правд — это позиция партнёра." },
+        { author: "Сексолог", text: "Цени действия, не слова. Она ждёт тебя вечером." },
+        { author: "Сексолог", text: "Её тело выбрало тебя. 5 лет. Через день." },
+        { author: "Сексолог", text: "Её тело знает то, что её голова боится признать." },
+        { author: "Нейробиолог", text: "«Я могу уйти» — это регуляция, не угроза." },
+        { author: "Нейробиолог", text: "Ты нашёл способ быть в безопасности внутри небезопасности." },
+        { author: "Историк", text: "Ты не повторяешь паттерн — ты его ломаешь." },
+        { author: "Эволюционист", text: "Осознанный выбор — высшая форма любви." },
+        { author: "Травматолог", text: "Ты остался после правды. Это уже терапия." },
+        { author: "Ведущий", text: "Книга — не оружие. Это твоя карта." }
+    ],
+    herTruth: ["В 0 лет чуть не умерла — тело записало: мир опасен", "В 10 лет — энурез и осуждение. Плачет до сих пор", "В 11 лет — насилие в автобусе. Близость = опасность", "В 14 лет сопровождала мать на аборт", "Мальчик пропал за «неправильное» приглашение", "Мужчины отказывались, узнав правду", "Муж изменил — даже в браке нельзя быть в безопасности", "Её система — защита, не атака"],
+    myTruth: ["Я на 3% в её соцсетях — это причиняет боль", "Она держит 10+ бывших — это ненормально", "«Мальчик и тётя» после 5 лет — обесценивание", "Секс как кризис-менеджмент вместо разговора", "Близость в списке дел — не естественно", "Я заслуживаю большего", "Моя боль реальна и валидна", "Я имею право злиться"],
+    compassion: [
+        { title: "Она тоже была ребёнком", text: "Представь её в 11 лет в автобусе. Её защиты — защиты той девочки." },
+        { title: "Паттерны — не против тебя", text: "Треугольники, CRM — это про её страх, не про тебя." },
+        { title: "Цена её защит", text: "Она не может открыться никому. Защиты не пускают радость." },
+        { title: "Она делает лучшее, что может", text: "С её историей — она на максимуме возможностей." },
+        { title: "Девочка внутри ждёт", text: "«Ты не виновата. Ты заслуживаешь любви просто так»." }
+    ],
+    patterns: [
+        { name: "«Я чувствую себя глупой»", when: "Когда задаёшь вопрос", func: "DARVO", result: "Ты утешаешь" },
+        { name: "Смена темы", when: "Дискомфортная тема", func: "Уход", result: "Тема исчезает" },
+        { name: "Встречное обвинение", when: "«А ты сам...»", func: "Перевод фокуса", result: "Ты защищаешься" },
+        { name: "Секс вместо разговора", when: "После конфликта", func: "Кризис-менеджмент", result: "Проблема не решена" },
+        { name: "Молчание / уход", when: "«Не хочу говорить»", func: "Наказание", result: "Ты мириться первым" },
+        { name: "«Ты меня не любишь»", when: "Указываешь на проблему", func: "Перевод в эмоции", result: "Ты доказываешь любовь" },
+        { name: "Некачественное исполнение", when: "Удалила, но оставила лазейку", func: "Формально да", result: "Причина осталась" },
+        { name: "«Забудь всё»", when: "После правды в ссоре", func: "Отмена", result: "Ты должен забыть" },
+        { name: "«Согласна со всем»", when: "После ссоры", func: "Пустая капитуляция", result: "Ничего не меняется" },
+        { name: "«Хорошо, свадьба!»", when: "Боится ухода", func: "Капитуляция от страха", result: "Забывается через неделю" },
+        { name: "«Что хочешь обсудить?»", when: "Когда ты истощён", func: "Имитация открытости", result: "Нет сил, тема уходит" }
+    ],
+    triangles: ["Муж", "Вертолётчик", "Юрий", "Тиндер", "Тренер?"],
+    controlZones: { can: ["Присутствие/отсутствие", "Как проживаю время", "Границы и реакции", "Заботу о себе", "Выбор остаться/уйти", "Отношение к поведению", "Терапию и развитие"], cannot: ["Её выбор предать", "Её чувства", "Её паттерны", "Её прошлое", "Её отношения с бывшими", "Её соцсети", "Изменится ли она"] },
+    recommendations: [
+        { title: "Книга — не оружие", text: "Не цитируй в ссорах. Знание для понимания." },
+        { title: "Спокойствие требует поддержки", text: "Будут дни, когда накроет. Возвращайся к книге." },
+        { title: "Забота о себе — не эгоизм", text: "Своя терапия. Свои границы. Это фундамент." },
+        { title: "Замечай хорошее", text: "900 раз. Ждёт вечером. 5 лет вместе." },
+        { title: "Живи", text: "Теперь — жить. Не в голове. В реальности." }
+    ],
+    scenarios: [
+        { name: "Слепая любовь", desc: "«Не вижу проблем»", result: "Взрыв", sel: false },
+        { name: "Хроническая обида", desc: "«Коплю претензии»", result: "Выгорание", sel: false },
+        { name: "Бегство", desc: "«Слишком сложно»", result: "Повторение", sel: false },
+        { name: "Осознанное присутствие", desc: "Видит систему — остаётся", result: "Зрелость", sel: true }
+    ],
+    positiveStats: [{ emoji: "❤️", value: "5 лет", label: "Вместе" }, { emoji: "🔥", value: "~900", label: "Раз близости" }, { emoji: "🌙", value: "Каждый", label: "Вечер ждёт" }, { emoji: "💪", value: "Ты", label: "Остался после правды" }],
+    positiveDetails: [{ icon: "💑", text: "Её тело выбирает тебя" }, { icon: "🤲", text: "Она учит тебя — доверяет" }, { icon: "🏠", text: "Ждёт вечером — её язык" }, { icon: "💫", text: "Открывается — медленно" }, { icon: "🛡️", text: "Ты — первый безопасный" }, { icon: "🌱", text: "С тобой может расслабиться" }, { icon: "✊", text: "Не ушёл, когда узнал" }, { icon: "🔑", text: "Твоё присутствие — её шанс" }],
+    movieInsight: { title: "Мосты округа Мэдисон", meaning: "4 дня страсти > 20 лет брака", pattern: "Тот, кто уходит — «настоящая любовь»", implication: "Её идеал — невозможная любовь" },
+    crmInsight: { title: "CRM с бывшими", facts: ["10+ в списке", "5 подписаны до сих пор", "Один лайкает 8 лет", "Муж смотрит сторис"], meaning: "Если 10 в обойме — не бросят одну" },
+    whatMissing: ["«Ты прав. Подумаю.»", "«Это моя ответственность»", "«Давай решим вместе»", "«Прости. Хочу исправить»"],
+    sosSteps: [{ title: "Дыши", text: "4с вдох — 4с держи — 4с выдох" }, { title: "Ты можешь уйти", text: "Не ловушка. Выбор. Свобода." }, { title: "Обе правды", text: "Её поведение + её боль. Обе реальны." }, { title: "Что контролируешь?", text: "Только своё присутствие." }],
+    emotions: [{ emoji: "😌", name: "Спокойствие", color: "calm" }, { emoji: "😰", name: "Тревога", color: "anxiety" }, { emoji: "😢", name: "Грусть", color: "sadness" }, { emoji: "😤", name: "Злость", color: "anger" }, { emoji: "🤔", name: "Размышления", color: "thinking" }, { emoji: "💚", name: "Принятие", color: "acceptance" }]
+};
+
+const App = {
+    currentModule: 'home', db: null,
+    async init() { await this.initDB(); if (this.hasPassword()) { document.getElementById('lockScreen').style.display = 'flex'; document.getElementById('appContainer').style.display = 'none'; } else { this.navigate('home'); } },
+    hasPassword() { return !!localStorage.getItem('appPassword'); },
+    setPassword(pwd) { localStorage.setItem('appPassword', this.hashPassword(pwd)); },
+    hashPassword(pwd) { let h = 0; for (let i = 0; i < pwd.length; i++) { h = ((h << 5) - h) + pwd.charCodeAt(i); h |= 0; } return h.toString(); },
+    unlock() { const inp = document.getElementById('lockInput'), err = document.getElementById('lockError'), stored = localStorage.getItem('appPassword'); if (this.hashPassword(inp.value) === stored) { document.getElementById('lockScreen').style.display = 'none'; document.getElementById('appContainer').style.display = 'block'; this.navigate('home'); inp.value = ''; err.textContent = ''; } else { err.textContent = 'Неверный пароль'; inp.value = ''; } },
+    async initDB() { return new Promise((res, rej) => { const req = indexedDB.open('CalmDB', 3); req.onerror = () => rej(req.error); req.onsuccess = () => { this.db = req.result; res(); }; req.onupgradeneeded = (e) => { const db = e.target.result; if (!db.objectStoreNames.contains('journal')) db.createObjectStore('journal', { keyPath: 'id' }); if (!db.objectStoreNames.contains('bookmarks')) db.createObjectStore('bookmarks', { keyPath: 'id' }); if (!db.objectStoreNames.contains('highlights')) db.createObjectStore('highlights', { keyPath: 'id' }); if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' }); }; }); },
+    navigate(m) { this.currentModule = m; document.querySelectorAll('.nav-item').forEach((item, i) => item.classList.toggle('active', ['home','truths','tools','book','journal'][i] === m)); const mods = { home: HomeModule, truths: TruthsModule, tools: ToolsModule, book: BookModule, journal: JournalModule }; const mod = mods[m]; if (mod) { document.getElementById('headerTitle').textContent = mod.name; document.getElementById('headerSubtitle').textContent = mod.subtitle; const r = mod.render(); if (r instanceof Promise) r.then(html => { document.getElementById('content').innerHTML = html; if (mod.afterRender) mod.afterRender(); }); else { document.getElementById('content').innerHTML = r; if (mod.afterRender) mod.afterRender(); } } },
+    showModal(title, body) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalBody').innerHTML = body; document.getElementById('modalOverlay').classList.add('active'); },
+    closeModal(e) { if (!e || e.target === e.currentTarget) document.getElementById('modalOverlay').classList.remove('active'); },
+    showToast(msg) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2500); },
+    async saveEntry(entry) { return new Promise((res, rej) => { const tx = this.db.transaction('journal', 'readwrite'); tx.objectStore('journal').put(entry); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    async getEntries() { return new Promise((res, rej) => { const req = this.db.transaction('journal', 'readonly').objectStore('journal').getAll(); req.onsuccess = () => res(req.result.sort((a,b) => new Date(b.date) - new Date(a.date))); req.onerror = () => rej(req.error); }); },
+    async deleteEntry(id) { return new Promise((res, rej) => { const tx = this.db.transaction('journal', 'readwrite'); tx.objectStore('journal').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    async saveSetting(key, value) { return new Promise((res, rej) => { const tx = this.db.transaction('settings', 'readwrite'); tx.objectStore('settings').put({ key, value }); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    async getSetting(key) { return new Promise((res, rej) => { const req = this.db.transaction('settings', 'readonly').objectStore('settings').get(key); req.onsuccess = () => res(req.result?.value); req.onerror = () => rej(req.error); }); },
+    async saveBookmark(bm) { return new Promise((res, rej) => { const tx = this.db.transaction('bookmarks', 'readwrite'); tx.objectStore('bookmarks').put(bm); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    async getBookmarks() { return new Promise((res, rej) => { const req = this.db.transaction('bookmarks', 'readonly').objectStore('bookmarks').getAll(); req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); },
+    async deleteBookmark(id) { return new Promise((res, rej) => { const tx = this.db.transaction('bookmarks', 'readwrite'); tx.objectStore('bookmarks').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    async saveHighlight(hl) { return new Promise((res, rej) => { const tx = this.db.transaction('highlights', 'readwrite'); tx.objectStore('highlights').put(hl); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    async getHighlights() { return new Promise((res, rej) => { const req = this.db.transaction('highlights', 'readonly').objectStore('highlights').getAll(); req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); },
+    async deleteHighlight(id) { return new Promise((res, rej) => { const tx = this.db.transaction('highlights', 'readwrite'); tx.objectStore('highlights').delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+    showSettings() { const hp = this.hasPassword(); App.showModal('⚙️ Настройки', `<div class="settings-item"><div class="settings-item-left"><div class="settings-item-title">🔒 Пароль</div><div class="settings-item-subtitle">${hp ? 'Установлен' : 'Не установлен'}</div></div><button class="btn btn-sm btn-secondary" onclick="App.showPasswordSettings()">${hp ? 'Изменить' : 'Установить'}</button></div><div class="settings-item"><div class="settings-item-left"><div class="settings-item-title">📤 Экспорт данных</div><div class="settings-item-subtitle">Сохранить в JSON</div></div><button class="btn btn-sm btn-secondary" onclick="App.exportData()">Экспорт</button></div><div class="settings-item"><div class="settings-item-left"><div class="settings-item-title">📥 Импорт данных</div><div class="settings-item-subtitle">Загрузить из JSON</div></div><button class="btn btn-sm btn-secondary" onclick="document.getElementById('importFile').click()">Импорт</button><input type="file" id="importFile" class="file-input" accept=".json" onchange="App.importData(event)"></div>${hp ? `<button class="btn btn-danger btn-full mt-20" onclick="App.removePassword()">🗑️ Удалить пароль</button>` : ''}`); },
+    showPasswordSettings() { const hp = this.hasPassword(); App.showModal('🔒 Пароль', `${hp ? `<div class="form-group"><label class="form-label">Текущий пароль</label><input type="password" class="input" id="currentPass"></div>` : ''}<div class="form-group"><label class="form-label">Новый пароль</label><input type="password" class="input" id="newPass"></div><div class="form-group"><label class="form-label">Повторите</label><input type="password" class="input" id="confirmPass"></div><button class="btn btn-primary btn-full" onclick="App.savePassword()">Сохранить</button>`); },
+    savePassword() { const hp = this.hasPassword(); const cur = document.getElementById('currentPass')?.value; const np = document.getElementById('newPass').value; const cp = document.getElementById('confirmPass').value; if (hp && this.hashPassword(cur) !== localStorage.getItem('appPassword')) { App.showToast('❌ Неверный пароль'); return; } if (np.length < 4) { App.showToast('❌ Минимум 4 символа'); return; } if (np !== cp) { App.showToast('❌ Не совпадают'); return; } this.setPassword(np); App.closeModal(); App.showToast('✅ Пароль сохранён'); },
+    removePassword() { if (confirm('Удалить пароль?')) { localStorage.removeItem('appPassword'); App.closeModal(); App.showToast('✅ Удалён'); } },
+    async exportData() { const entries = await this.getEntries(); const bookmarks = await this.getBookmarks(); const highlights = await this.getHighlights(); const bookContent = await this.getSetting('bookContent'); const data = { entries, bookmarks, highlights, bookContent, exportDate: new Date().toISOString() }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `spokojstvie_${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url); App.showToast('✅ Экспортировано'); },
+    async importData(event) { const file = event.target.files[0]; if (!file) return; try { const text = await file.text(); const data = JSON.parse(text); if (data.entries) for (const e of data.entries) await this.saveEntry(e); if (data.bookmarks) for (const b of data.bookmarks) await this.saveBookmark(b); if (data.highlights) for (const h of data.highlights) await this.saveHighlight(h); if (data.bookContent) await this.saveSetting('bookContent', data.bookContent); App.closeModal(); App.showToast('✅ Импортировано'); App.navigate(App.currentModule); } catch (e) { App.showToast('❌ Ошибка'); } event.target.value = ''; }
+};
+
+const HomeModule = {
+    name: 'Спокойствие', subtitle: 'Поддержка', wisdomIndex: 0,
+    render() { const anchor = BOOK.anchors[Math.floor(Math.random() * BOOK.anchors.length)]; return `<button class="sos-btn" onclick="HomeModule.showSOS()">🆘 Мне тревожно</button><div class="anchor-card"><div class="anchor-text">"${anchor.text}"</div><div class="anchor-source">${anchor.source}</div></div><div class="section-title">Действия</div><div class="list"><div class="list-item" onclick="HomeModule.showBreathing()"><span class="list-item-icon">🌬️</span><div class="list-item-content"><div class="list-item-title">Дыхание</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="HomeModule.showCompassion()"><span class="list-item-icon">💚</span><div class="list-item-content"><div class="list-item-title">Сострадание к ней</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="HomeModule.showMyPain()"><span class="list-item-icon">🧡</span><div class="list-item-content"><div class="list-item-title">Моя боль валидна</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="HomeModule.showScenarios()"><span class="list-item-icon">🎯</span><div class="list-item-content"><div class="list-item-title">Четвёртый сценарий</div></div><span class="list-item-arrow">›</span></div></div><div class="section-title">Мудрость ← свайп →</div><div class="wisdom-swiper" id="wisdomSwiper"><div class="wisdom-track" id="wisdomTrack">${BOOK.wisdom.map(w => `<div class="wisdom-slide"><div class="quote-block"><div class="quote-text">"${w.text}"</div><div class="quote-author">— ${w.author}</div></div></div>`).join('')}</div><div class="wisdom-dots">${BOOK.wisdom.map((_, i) => `<div class="wisdom-dot ${i === 0 ? 'active' : ''}" onclick="HomeModule.goToSlide(${i})"></div>`).join('')}</div></div><div class="section-title">Помни хорошее</div><div class="positive-grid">${BOOK.positiveStats.map(s => `<div class="positive-card"><div class="positive-emoji">${s.emoji}</div><div class="positive-stat">${s.value}</div><div class="positive-label">${s.label}</div></div>`).join('')}</div><div class="positive-grid mt-10">${BOOK.positiveDetails.map(d => `<div class="positive-item"><div class="positive-item-icon">${d.icon}</div><div class="positive-item-text">${d.text}</div></div>`).join('')}</div>`; },
+    afterRender() { const track = document.getElementById('wisdomTrack'); const swiper = document.getElementById('wisdomSwiper'); if (!swiper || !track) return; let startX = 0, currentX = 0, isDragging = false; const cnt = BOOK.wisdom.length; const update = () => { track.style.transform = `translateX(-${this.wisdomIndex * 100}%)`; document.querySelectorAll('.wisdom-dot').forEach((d, i) => d.classList.toggle('active', i === this.wisdomIndex)); }; swiper.addEventListener('touchstart', e => { startX = e.touches[0].clientX; isDragging = true; }); swiper.addEventListener('touchmove', e => { if (isDragging) currentX = e.touches[0].clientX; }); swiper.addEventListener('touchend', () => { if (!isDragging) return; const diff = startX - currentX; if (Math.abs(diff) > 50) { if (diff > 0 && this.wisdomIndex < cnt - 1) this.wisdomIndex++; else if (diff < 0 && this.wisdomIndex > 0) this.wisdomIndex--; update(); } isDragging = false; }); },
+    goToSlide(i) { this.wisdomIndex = i; const track = document.getElementById('wisdomTrack'); if (track) { track.style.transform = `translateX(-${i * 100}%)`; document.querySelectorAll('.wisdom-dot').forEach((d, j) => d.classList.toggle('active', j === i)); } },
+    showSOS() { App.showModal('🆘 Помощь', `${BOOK.sosSteps.map((s,i) => `<div class="card" style="border-left:4px solid var(--primary)"><div class="card-title">${i+1}. ${s.title}</div><div class="card-text">${s.text}</div></div>`).join('')}<button class="btn btn-primary btn-full mt-20" onclick="HomeModule.showBreathing()">🌬️ Дыхание</button>`); },
+    showBreathing() { App.showModal('🌬️ Дыхание', `<p class="breath-instruction">Дыши с кругом</p><div class="breath-circle" id="breathCircle">Вдох</div><div class="text-center mb-20"><button class="btn btn-primary" id="breathBtn" onclick="HomeModule.startBreath()">Начать</button></div>`); },
+    breathInt: null,
+    startBreath() { const c = document.getElementById('breathCircle'), b = document.getElementById('breathBtn'); if (this.breathInt) { clearInterval(this.breathInt); this.breathInt = null; c.classList.remove('breathing'); c.textContent = 'Вдох'; b.textContent = 'Начать'; return; } c.classList.add('breathing'); b.textContent = 'Стоп'; const p = ['Вдох','Держи','Выдох']; let i = 0; this.breathInt = setInterval(() => { i = (i+1) % 3; c.textContent = p[i]; }, 2666); },
+    showCompassion() { App.showModal('💚 Сострадание', `${BOOK.compassion.map(c => `<div class="card"><div class="card-title">${c.title}</div><div class="card-text">${c.text}</div></div>`).join('')}`); },
+    showMyPain() { App.showModal('🧡 Моя боль', `<div class="card">${BOOK.myTruth.map(t => `<div style="padding:12px 0;border-bottom:1px solid var(--border)">✓ ${t}</div>`).join('')}</div>`); },
+    showScenarios() { App.showModal('🎯 Сценарии', `${BOOK.scenarios.map(s => `<div class="card" style="${s.sel ? 'border:2px solid var(--primary);background:var(--primary-light)' : ''}"><div class="card-title">${s.sel ? '✓ ' : ''}${s.name}</div><div class="card-text">${s.desc}</div><div class="card-text" style="font-size:13px;margin-top:6px">→ ${s.result}</div></div>`).join('')}`); }
+};
+
+const TruthsModule = {
+    name: 'Обе правды', subtitle: 'Удерживать вместе',
+    render() { return `<div class="card mb-15"><div class="card-text"><strong>Злиться на поведение</strong>, не демонизируя человека. <strong>Сострадать</strong>, не оправдывая поведение.</div></div><div class="truth-card her"><div class="truth-label">Её правда</div>${BOOK.herTruth.map(t => `<div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">${t}</div>`).join('')}</div><div class="truth-card mine"><div class="truth-label">Моя правда</div>${BOOK.myTruth.map(t => `<div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">${t}</div>`).join('')}</div><div class="anchor-card mt-20"><div class="anchor-text">"Объяснение ≠ оправдание"</div></div>`; }
+};
+
+const ToolsModule = {
+    name: 'Инструменты', subtitle: 'Всё из книги',
+    render() { return `<div class="list"><div class="list-item" onclick="ToolsModule.showAnchors()"><span class="list-item-icon">⚓</span><div class="list-item-content"><div class="list-item-title">Якоря</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showPatterns()"><span class="list-item-icon">🎭</span><div class="list-item-content"><div class="list-item-title">Её паттерны</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showTriangles()"><span class="list-item-icon">🔺</span><div class="list-item-content"><div class="list-item-title">Треугольники</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showCRM()"><span class="list-item-icon">📋</span><div class="list-item-content"><div class="list-item-title">CRM с бывшими</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showControl()"><span class="list-item-icon">🎯</span><div class="list-item-content"><div class="list-item-title">Зоны контроля</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showMissing()"><span class="list-item-icon">❌</span><div class="list-item-content"><div class="list-item-title">Чего нет в арсенале</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showRecs()"><span class="list-item-icon">📝</span><div class="list-item-content"><div class="list-item-title">5 рекомендаций</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showMovie()"><span class="list-item-icon">🎬</span><div class="list-item-content"><div class="list-item-title">Мосты округа Мэдисон</div></div><span class="list-item-arrow">›</span></div><div class="list-item" onclick="ToolsModule.showWisdom()"><span class="list-item-icon">💬</span><div class="list-item-content"><div class="list-item-title">Мудрость консилиума</div></div><span class="list-item-arrow">›</span></div></div>`; },
+    showAnchors() { App.showModal('⚓ Якоря', BOOK.anchors.map(a => `<div class="anchor-card"><div class="anchor-text">"${a.text}"</div><div class="anchor-source">${a.source}</div></div>`).join('')); },
+    showPatterns() { App.showModal('🎭 Паттерны', BOOK.patterns.map(p => `<div class="pattern-card"><div class="pattern-name">${p.name}</div><div class="pattern-example">Когда: ${p.when}</div><div class="pattern-meaning">→ ${p.result}</div></div>`).join('')); },
+    showTriangles() { App.showModal('🔺 Треугольники', `<div class="triangle-flow">${BOOK.triangles.map((t,i) => `<span class="triangle-item">${t}</span>${i < BOOK.triangles.length-1 ? '<span class="triangle-arrow">→</span>' : ''}`).join('')}</div><div class="card"><div class="card-text">~1 год стабильности → «запасной выход»</div></div>`); },
+    showCRM() { App.showModal('📋 CRM', `<div class="card"><div class="card-title">${BOOK.crmInsight.title}</div><div class="card-text">${BOOK.crmInsight.facts.map(f => `• ${f}`).join('<br>')}</div></div><div class="anchor-card mt-20"><div class="anchor-text">"${BOOK.crmInsight.meaning}"</div></div>`); },
+    showControl() { App.showModal('🎯 Контроль', `<div class="control-zone can"><div class="control-zone-title">Контролирую</div>${BOOK.controlZones.can.map(c => `<div class="control-item">✓ ${c}</div>`).join('')}</div><div class="control-zone cannot"><div class="control-zone-title">НЕ контролирую</div>${BOOK.controlZones.cannot.map(c => `<div class="control-item">✗ ${c}</div>`).join('')}</div>`); },
+    showMissing() { App.showModal('❌ Нет в арсенале', `<div class="card">${BOOK.whatMissing.map(m => `<div style="padding:12px 0;border-bottom:1px solid var(--border)">${m}</div>`).join('')}</div>`); },
+    showRecs() { App.showModal('📝 Рекомендации', BOOK.recommendations.map((r,i) => `<div class="rec-card"><div class="rec-title"><span class="rec-number">${i+1}</span>${r.title}</div><div class="rec-text">${r.text}</div></div>`).join('')); },
+    showMovie() { App.showModal('🎬 Мосты', `<div class="card"><div class="card-title">${BOOK.movieInsight.title}</div><div class="card-text">${BOOK.movieInsight.meaning}</div></div><div class="anchor-card mt-20"><div class="anchor-text">"${BOOK.movieInsight.pattern}"</div></div>`); },
+    showWisdom() { App.showModal('💬 Мудрость', BOOK.wisdom.map(w => `<div class="quote-block"><div class="quote-text">"${w.text}"</div><div class="quote-author">— ${w.author}</div></div>`).join('')); }
+};
+
+const BookModule = {
+    name: 'Книга', subtitle: 'Читать', content: '', toc: [], currentPos: 0, bookmarks: [], highlights: [],
+    async render() { this.content = await App.getSetting('bookContent') || ''; this.bookmarks = await App.getBookmarks(); this.highlights = await App.getHighlights(); this.currentPos = parseInt(await App.getSetting('bookPosition') || '0'); if (!this.content) return `<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">Книга не загружена</div><div class="empty-text mb-20">Импортируй файл .md</div></div><label class="file-label"><input type="file" class="file-input" accept=".md,.txt" onchange="BookModule.importBook(event)">📁 Выбрать файл</label>`; this.parseTOC(); return `<div class="book-nav"><button class="btn btn-secondary" onclick="BookModule.showTOC()">📑 Оглавление</button><button class="btn btn-secondary" onclick="BookModule.showBookmarks()">🔖 Закладки</button><button class="btn btn-secondary" onclick="BookModule.showHighlights()">🖍️ Выделения</button></div><div class="card" style="max-height:55vh;overflow-y:auto" id="bookContainer"><div class="book-content" id="bookContent">${this.renderContent()}</div></div><div class="btn-row mt-10"><button class="btn btn-secondary btn-sm" onclick="BookModule.addBookmark()">🔖 Закладка</button><button class="btn btn-secondary btn-sm" onclick="BookModule.highlightSelection()">🖍️ Выделить</button></div><label class="file-label compact mt-20"><input type="file" class="file-input" accept=".md,.txt" onchange="BookModule.importBook(event)">📁 Другой файл</label>`; },
+    afterRender() { const c = document.getElementById('bookContainer'); if (c && this.currentPos) c.scrollTop = this.currentPos; c?.addEventListener('scroll', () => { this.currentPos = c.scrollTop; App.saveSetting('bookPosition', this.currentPos.toString()); }); },
+    parseTOC() { this.toc = []; this.content.split('\n').forEach((l, i) => { if (l.startsWith('# ')) this.toc.push({ level: 1, text: l.substring(2), line: i }); else if (l.startsWith('## ')) this.toc.push({ level: 2, text: l.substring(3), line: i }); else if (l.startsWith('### ')) this.toc.push({ level: 3, text: l.substring(4), line: i }); }); },
+    renderContent() { let html = this.content.replace(/^### (.+)$/gm, '<h3>$1</h3>').replace(/^## (.+)$/gm, '<h2>$1</h2>').replace(/^# (.+)$/gm, '<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/`(.+?)`/g, '<code>$1</code>').replace(/\n/g, '<br>'); this.highlights.forEach(hl => { html = html.split(hl.text).join(`<span class="highlight">${hl.text}</span>`); }); return html; },
+    async importBook(event) { const file = event.target.files[0]; if (!file) return; try { this.content = await file.text(); await App.saveSetting('bookContent', this.content); await App.saveSetting('bookPosition', '0'); App.showToast('✅ Загружено'); App.navigate('book'); } catch (e) { App.showToast('❌ Ошибка'); } },
+    showTOC() { App.showModal('📑 Оглавление', `<div class="book-toc">${this.toc.map(t => `<div class="book-toc-item h${t.level}" onclick="BookModule.goToLine(${t.line});App.closeModal()">${t.text}</div>`).join('')}</div>`); },
+    goToLine(ln) { const c = document.getElementById('bookContainer'); if (!c) return; const lines = this.content.split('\n'); c.scrollTop = c.scrollHeight * (ln / lines.length); },
+    async addBookmark() { const c = document.getElementById('bookContainer'); const pos = c?.scrollTop || 0; const bm = { id: Date.now().toString(), position: pos, date: new Date().toISOString() }; await App.saveBookmark(bm); this.bookmarks.push(bm); App.showToast('🔖 Добавлено'); },
+    async showBookmarks() { this.bookmarks = await App.getBookmarks(); App.showModal('🔖 Закладки', this.bookmarks.length ? this.bookmarks.map(bm => `<div class="journal-entry"><div class="journal-date">${new Date(bm.date).toLocaleDateString('ru-RU')}</div><div style="display:flex;justify-content:space-between;align-items:center"><span onclick="BookModule.goToBookmark(${bm.position});App.closeModal()" style="cursor:pointer">Позиция: ${bm.position}px</span><button class="btn btn-sm btn-danger" onclick="BookModule.deleteBookmark('${bm.id}')">🗑️</button></div></div>`).join('') : '<p class="card-text">Нет закладок</p>'); },
+    goToBookmark(pos) { const c = document.getElementById('bookContainer'); if (c) c.scrollTop = pos; },
+    async deleteBookmark(id) { await App.deleteBookmark(id); this.bookmarks = this.bookmarks.filter(b => b.id !== id); App.showToast('🗑️ Удалено'); this.showBookmarks(); },
+    async highlightSelection() { const sel = window.getSelection(); const text = sel?.toString().trim(); if (!text || text.length < 3) { App.showToast('Выдели текст'); return; } const hl = { id: Date.now().toString(), text, date: new Date().toISOString() }; await App.saveHighlight(hl); this.highlights.push(hl); App.showToast('🖍️ Выделено'); App.navigate('book'); },
+    async showHighlights() { this.highlights = await App.getHighlights(); App.showModal('🖍️ Выделения', this.highlights.length ? this.highlights.map(hl => `<div class="quote-block"><div class="quote-text">"${hl.text.substring(0, 150)}${hl.text.length > 150 ? '...' : ''}"</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="quote-author">${new Date(hl.date).toLocaleDateString('ru-RU')}</span><button class="btn btn-sm btn-danger" onclick="BookModule.deleteHighlight('${hl.id}')">🗑️</button></div></div>`).join('') : '<p class="card-text">Нет выделений</p>'); },
+    async deleteHighlight(id) { await App.deleteHighlight(id); this.highlights = this.highlights.filter(h => h.id !== id); App.showToast('🗑️ Удалено'); this.showHighlights(); }
+};
+
+const JournalModule = {
+    name: 'Дневник', subtitle: 'Записи', entries: [], tab: 'entries',
+    async render() { this.entries = await App.getEntries(); return `<div class="tabs"><div class="tab ${this.tab === 'entries' ? 'active' : ''}" onclick="JournalModule.switchTab('entries')">Записи</div><div class="tab ${this.tab === 'tracker' ? 'active' : ''}" onclick="JournalModule.switchTab('tracker')">Трекер</div></div><div id="jc">${this.tab === 'entries' ? this.renderEntries() : this.renderTracker()}</div>`; },
+    switchTab(t) { this.tab = t; App.navigate('journal'); },
+    renderEntries() { if (!this.entries.length) return `<div class="empty-state"><div class="empty-icon">📔</div><div class="empty-title">Пусто</div></div><button class="btn btn-primary btn-full mt-20" onclick="JournalModule.showAdd()">+ Запись</button>`; return `<button class="btn btn-primary btn-full mb-15" onclick="JournalModule.showAdd()">+ Запись</button>${this.entries.slice(0, 20).map(e => `<div class="journal-entry" onclick="JournalModule.showEntry('${e.id}')"><div class="journal-date">${this.fmtDate(e.date)}</div><span class="journal-emotion">${e.emotion}</span><div class="journal-text">${e.text.substring(0, 100)}${e.text.length > 100 ? '...' : ''}</div></div>`).join('')}`; },
+    renderTracker() { const days = []; const today = new Date(); for (let i = 27; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); const ds = d.toISOString().split('T')[0]; const e = this.entries.find(x => x.date.split('T')[0] === ds); days.push({ date: ds, day: d.getDate(), color: e ? this.getColor(e.emotion) : 'empty', hasEntry: !!e, id: e?.id }); } const total = this.entries.length; const calm = this.entries.filter(e => ['calm', 'acceptance'].includes(this.getColor(e.emotion))).length; const pct = total ? Math.round(calm / total * 100) : 0; return `<div class="card mb-15"><div class="card-title">4 недели</div><div class="mood-grid">${days.map(d => `<div class="mood-day ${d.color} ${d.hasEntry ? 'has-entry' : ''}" ${d.hasEntry ? `onclick="JournalModule.showEntry('${d.id}')"` : ''}>${d.day}</div>`).join('')}</div><div class="mood-legend"><div class="mood-legend-item"><div class="mood-legend-color" style="background:#d4edda"></div>Спокойствие</div><div class="mood-legend-item"><div class="mood-legend-color" style="background:#fff3cd"></div>Тревога</div><div class="mood-legend-item"><div class="mood-legend-color" style="background:#cce5ff"></div>Грусть</div><div class="mood-legend-item"><div class="mood-legend-color" style="background:#f8d7da"></div>Злость</div></div></div><div class="card"><div class="stat-row"><div class="stat-item"><div class="stat-number">${total}</div><div class="stat-label">Записей</div></div><div class="stat-item"><div class="stat-number">${pct}%</div><div class="stat-label">Спокойствие</div></div></div></div><button class="btn btn-primary btn-full mt-20" onclick="JournalModule.showAdd()">+ Запись</button>`; },
+    getColor(e) { if (e.includes('Спокойствие')) return 'calm'; if (e.includes('Тревога')) return 'anxiety'; if (e.includes('Грусть')) return 'sadness'; if (e.includes('Злость')) return 'anger'; if (e.includes('Размышления')) return 'thinking'; if (e.includes('Принятие')) return 'acceptance'; return 'empty'; },
+    fmtDate(d) { return new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); },
+    showAdd() { App.showModal('Новая запись', `<div class="form-group"><label class="form-label">Эмоция</label><div class="emotion-btns">${BOOK.emotions.map(e => `<button class="emotion-btn" onclick="this.parentElement.querySelectorAll('.emotion-btn').forEach(b=>b.classList.remove('selected'));this.classList.add('selected')" data-emotion="${e.emoji} ${e.name}">${e.emoji} ${e.name}</button>`).join('')}</div></div><div class="form-group"><label class="form-label">Текст</label><textarea class="input" id="journalText" placeholder="Что происходит..."></textarea></div><button class="btn btn-primary btn-full" onclick="JournalModule.save()">Сохранить</button>`); },
+    async save() { const sel = document.querySelector('.emotion-btn.selected'); const txt = document.getElementById('journalText').value.trim(); if (!txt) { App.showToast('Напиши что-нибудь'); return; } await App.saveEntry({ id: Date.now().toString(), date: new Date().toISOString(), emotion: sel ? sel.dataset.emotion : '🤔 Размышления', text: txt }); App.closeModal(); App.showToast('✅ Сохранено'); App.navigate('journal'); },
+    showEntry(id) { const e = this.entries.find(x => x.id === id); if (!e) return; App.showModal('Запись', `<div class="journal-date mb-10">${this.fmtDate(e.date)}</div><span class="journal-emotion">${e.emotion}</span><div class="card-text mt-15" style="white-space:pre-wrap">${e.text}</div><div class="btn-row mt-20"><button class="btn btn-secondary" onclick="JournalModule.showEdit('${e.id}')">✏️ Изменить</button><button class="btn btn-danger" onclick="JournalModule.del('${e.id}')">🗑️ Удалить</button></div>`); },
+    showEdit(id) { const e = this.entries.find(x => x.id === id); if (!e) return; App.showModal('Редактировать', `<div class="form-group"><label class="form-label">Эмоция</label><div class="emotion-btns">${BOOK.emotions.map(em => `<button class="emotion-btn ${e.emotion.includes(em.name) ? 'selected' : ''}" onclick="this.parentElement.querySelectorAll('.emotion-btn').forEach(b=>b.classList.remove('selected'));this.classList.add('selected')" data-emotion="${em.emoji} ${em.name}">${em.emoji} ${em.name}</button>`).join('')}</div></div><div class="form-group"><label class="form-label">Текст</label><textarea class="input" id="editText">${e.text}</textarea></div><button class="btn btn-primary btn-full" onclick="JournalModule.saveEdit('${e.id}')">Сохранить</button>`); },
+    async saveEdit(id) { const e = this.entries.find(x => x.id === id); if (!e) return; const sel = document.querySelector('.emotion-btn.selected'); const txt = document.getElementById('editText').value.trim(); if (!txt) { App.showToast('Напиши что-нибудь'); return; } e.emotion = sel ? sel.dataset.emotion : e.emotion; e.text = txt; await App.saveEntry(e); App.closeModal(); App.showToast('✅ Сохранено'); App.navigate('journal'); },
+    async del(id) { if (confirm('Удалить?')) { await App.deleteEntry(id); App.closeModal(); App.showToast('🗑️ Удалено'); App.navigate('journal'); } }
+};
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>
